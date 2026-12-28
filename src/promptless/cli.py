@@ -3,14 +3,13 @@
 """
 
 import argparse
-from pathlib import Path
-from model import DIR_PATH, Ember, add_new_ember
+from .model import DIR_PATH, Ember, add_new_ember
 
 def output_dir():
     dir_path = DIR_PATH.resolve()
 
     if not dir_path.exists():
-        raise OSError(f"Folder {dir_path} doesn't exist or could not be found.... Current directory {Path('.').resolve()}")
+        print(f"No agents saved yet. They will be stored in {dir_path}")
     else:
         print("Current Stored Agents: ")
         for idx, sub_dir in enumerate(dir_path.iterdir(), start=1):

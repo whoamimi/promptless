@@ -20,7 +20,7 @@ Real logs would make this much more useful, so replace or extend the file as you
 
 ### Running it
 ```shell
-pip install -r eval/requirements.txt
+pip install -e ".[eval]"
 bash setup.sh                  # creates StopButton if it does not exist yet
 python eval/run_eval.py
 python eval/test_smoke.py      # about 20 seconds, needs no saved embers
@@ -51,11 +51,11 @@ The llama3.1 prompt chain is not included. It is not part of this repo and its S
 - Latency is measured on one machine, one call at a time, and moves by about a millisecond between runs.
 
 ### Using LogisticHead from the CLI
-`LogisticHead` is an `Ember`, so it is saved to `output/` and loaded the same way:
+`LogisticHead` is an `Ember`, so it is saved and loaded the same way:
 
 ```shell
 python eval/run_eval.py --save-head StopButtonLogistic
-python promptless load --name StopButtonLogistic --action predict_proba --inputs "Goodnight! Same time tomorrow?"
+promptless load --name StopButtonLogistic --action predict_proba --inputs "Goodnight! Same time tomorrow?"
 ```
 
 or from Python, with your own phrases:

@@ -12,15 +12,12 @@
 
 import contextlib
 import io
-import sys
-from pathlib import Path
 from typing import Callable
 
 import numpy as np
 from sklearn.decomposition import PCA
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from model import Ember, LogisticHead
+from promptless import Ember, LogisticHead
 
 Score = Callable[[str], float]
 
