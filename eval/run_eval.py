@@ -14,13 +14,11 @@
 import argparse
 import json
 import platform
-import sys
 import time
 from pathlib import Path
 from typing import Callable
 
 EVAL_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(EVAL_DIR.parent))
 
 import matplotlib
 matplotlib.use("Agg")
@@ -32,7 +30,7 @@ import torch
 from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve
 from sklearn.model_selection import StratifiedGroupKFold
 
-from model import MODEL_CARD, Ember, LogisticHead
+from promptless.model import MODEL_CARD, Ember, LogisticHead
 from scorers import DEFAULT_THRESHOLDS, SCORERS, TRAINED_SCORERS, Score
 
 LLM_CHAIN_NOTE = (
@@ -243,12 +241,12 @@ def write_outputs(results: list[dict], rows: list[dict], agent: Ember, folds: in
 
 
 def save_head(rows: list[dict], name: str, k: int) -> None:
-    """Fit a LogisticHead on every row at window size k and save it to output/ for the CLI."""
+    """Fit a LogisticHead on every row at window size k and save it for the CLI."""
     pos = [window(row, k) for row in rows if row["label"] == "stop"]
     neg = [window(row, k) for row in rows if row["label"] == "continue"]
     head = LogisticHead(name, pos, neg)
     head.save()
-    print(f'Try it with: python promptless load --name {name} --action predict_proba --inputs "Goodnight! Same time tomorrow?"')
+    print(f'Try it with: promptless load --name {name} --action predict_proba --inputs "Goodnight! Same time tomorrow?"')
 
 
 def main() -> None:
@@ -260,7 +258,7 @@ def main() -> None:
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=EVAL_DIR / "results")
-    parser.add_argument("--save-head", metavar="NAME", help="Also fit a LogisticHead on all rows and save it to output/ under NAME")
+    parser.add_argument("--save-head", metavar="NAME", help="Also fit a LogisticHead on all rows and save it under NAME")
     parser.add_argument("--save-k", type=int, default=1, help="Window size the saved head is trained on")
     args = parser.parse_args()
 

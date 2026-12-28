@@ -1,11 +1,14 @@
 # Promptless
 Python CLI plugin/app designed to replace streaming prompt chains that assist conversational agents in real time. It sets up queues of boolean indicators and flaggers relying on contextual information within the encoded texts’ vector embeddings.
 
-### Requirements
-- `sentence_transformers`
-- `numpy`
-- `pandas`
-- `joblib`
+### Installation
+Requires Python 3.10 or later. From a copy of this repository:
+```shell
+    pip install .
+```
+The first flagger you create downloads the `all-MiniLM-L6-v2` sentence model from Hugging Face.
+
+Flaggers are saved in your user data folder, for example `~/.local/share/promptless` on Linux or `~/Library/Application Support/promptless` on macOS. They are joblib files, which can run code when opened, so load only files you trust. Files saved in the old `output/` folder do not load in the package; create those flaggers again.
 
 ### Alternative Approach
 - Build around huggingface `transformers` chatting pipeline but I am tired of reading docs.
@@ -27,7 +30,7 @@ pipe = Ember.load("StopButton")
 ```
 or with CLI
 ```shell
-    python promptless load --name StopButton --action predict --inputs "hello hru"
+    promptless load --name StopButton --action predict --inputs "hello hru"
 ```
 **Viewing target corpus stored as `pos` attribute**
 
@@ -85,3 +88,6 @@ pipe.predict_proba(test_example)
 
 
     array([0.58961064, 0.4103894 ], dtype=float32)
+
+### Licence
+[MIT](LICENSE)

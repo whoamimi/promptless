@@ -5,20 +5,18 @@
 
 import os
 import joblib
-from pathlib import Path
 from typing import Literal
 
 import numpy as np
 import pandas as pd
 from collections import namedtuple
 from dataclasses import dataclass, field
+from platformdirs import user_data_path
 from sentence_transformers import SentenceTransformer
 from sklearn.linear_model import LogisticRegression
 
-DIR_PATH = Path(__file__).parent / "output"
-if not DIR_PATH.exists():
-    print(f'Output directory does not exist. Creating new:\n{DIR_PATH}')
-    DIR_PATH.mkdir(parents=True, exist_ok=True)
+# Embers are saved in the user's data folder, because an installed package may be read-only.
+DIR_PATH = user_data_path("promptless", appauthor=False)
 
 MODEL_CARD = "sentence-transformers/all-MiniLM-L6-v2"
 State = namedtuple("State", ["text", "x"])
@@ -140,6 +138,7 @@ class Ember:
         # note that when you set this to None it will set the instance's saved model to none and not the class itself. Although this seems like a shady way of programming. Since joblib only serializes the attributes shown in __dict__, setting model to None is pointless.
         # self.model = None
 
+        DIR_PATH.mkdir(parents=True, exist_ok=True)
         joblib.dump(self, self.filename)
         print(f"Saved {self.name} to {self.filename}!")
 

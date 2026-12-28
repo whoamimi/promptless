@@ -3,7 +3,7 @@
     test_smoke.py
 
     Quick end-to-end check of the evaluation harness on a slice of endings.jsonl.
-    Does not need setup.sh and does not write to output/.
+    Does not need setup.sh and does not save any embers.
     Run with `python eval/test_smoke.py` (or pytest). Takes well under a minute.
 """
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_eval
-from model import Ember
+from promptless import Ember
 from scorers import SCORERS, TRAINED_SCORERS
 
 
