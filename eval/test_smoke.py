@@ -3,7 +3,7 @@
     test_smoke.py
 
     Quick end-to-end check of the evaluation harness on a slice of endings.jsonl.
-    Does not need setup.sh and does not save any embers.
+    Does not save any embers.
     Run with `python eval/test_smoke.py` (or pytest). Takes well under a minute.
 """
 

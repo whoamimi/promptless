@@ -6,7 +6,7 @@
     turns, and writes the results table, accuracy by category, raw numbers and
     precision-recall curves to eval/results/.
 
-    Run `bash setup.sh` first so that StopButton exists, then:
+    StopButton is bundled with the package, so nothing has to be set up first:
         python eval/run_eval.py
         python eval/run_eval.py --save-head StopButtonLogistic
 """
@@ -266,7 +266,7 @@ def main() -> None:
     try:
         agent = Ember.load(args.agent)
     except FileNotFoundError:
-        raise SystemExit(f"No saved ember named {args.agent}. Run `bash setup.sh` first.")
+        raise SystemExit(f"No saved ember named {args.agent}.")
 
     print(LLM_CHAIN_NOTE)
     results = evaluate(rows, agent, args.k, args.folds, args.seed)

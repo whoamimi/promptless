@@ -13,22 +13,24 @@ license-files = ["LICENSE"]
 authors = [{ name = "Mimi Phan" }]
 keywords = ["conversational-agents", "sentence-embeddings", "text-classification"]
 dependencies = [
-    "sentence-transformers>=3.0", # first version with similarity_pairwise
+    "sentence-transformers>=3.0",
     "scikit-learn",
     "numpy",
-    "pandas",
-    "joblib",
     "platformdirs",
 ]
 
 [project.optional-dependencies]
 eval = ["matplotlib"]
+test = ["pytest"]
 
 [project.scripts]
 promptless = "promptless.cli:main"
 
 [project.urls]
 Repository = "https://github.com/whoamimi/promptless"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/README.md", "/LICENSE"]

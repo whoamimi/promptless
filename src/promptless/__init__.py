@@ -1,3 +1,3 @@
-from .model import Observation, Ember, LogisticHead, add_new_ember, remove_ember
+from .model import Ember, LogisticHead, Observation, add_new_ember, list_embers, remove_ember
 
-__all__ = ["Observation", "Ember", "LogisticHead", "add_new_ember", "remove_ember"]
+__all__ = ["Ember", "LogisticHead", "Observation", "add_new_ember", "list_embers", "remove_ember"]

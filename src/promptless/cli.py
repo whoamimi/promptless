@@ -3,59 +3,37 @@
 """
 
 import argparse
-from .model import DIR_PATH, Ember, add_new_ember
 
-def output_dir():
-    dir_path = DIR_PATH.resolve()
-
-    if not dir_path.exists():
-        print(f"No agents saved yet. They will be stored in {dir_path}")
-    else:
-        print("Current Stored Agents: ")
-        for idx, sub_dir in enumerate(dir_path.iterdir(), start=1):
-            print(f"{idx}. {sub_dir.stem.lower().capitalize()}")
+from .model import Ember, add_new_ember, list_embers
 
 
-def main():
-    global_parser = argparse.ArgumentParser(description="Promptless - Prompt Chain Replacement Tool")
-    subparser = global_parser.add_subparsers(
-        title="Subcommands",
-        help="Utils to handle mini agents"
-    )
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="promptless", description="Promptless - Prompt Chain Replacement Tool")
+    commands = parser.add_subparsers(title="Subcommands", dest="command", required=True)
 
-    # adding a new mini agent
-    add_parser = subparser.add_parser("add", help="Add new agent")
-    add_parser.add_argument('--name', type=str, required=True, help='Name of the prompt')
-    add_parser.add_argument('--target', nargs='+', help='List of target phrases', required=True)
-    add_parser.add_argument('--contrast', nargs='+', help='List of contrasting phrases', required=True)
-    add_parser.set_defaults(func=add_new_ember)
-    # viewing currently stored agents
-    view_parser = subparser.add_parser("view", help="View all current agents")
-    view_parser.set_defaults(func=output_dir)
-    # loading / invoking stored agents
-    load_parser = subparser.add_parser("load", help="load the mini agent")
-    load_parser.add_argument('--name', help="Name of the mini agent", default='StopButton')
-    load_parser.add_argument('--action', choices=['predict', 'predict_proba'], default='predict')
-    load_parser.add_argument('--inputs', type=str, required=True)
-    load_parser.set_defaults(func=Ember.load)
+    add = commands.add_parser("add", help="Add new agent")
+    add.add_argument("--name", required=True, help="Name of the agent")
+    add.add_argument("--target", nargs="+", required=True, help="List of target phrases")
+    add.add_argument("--contrast", nargs="+", required=True, help="List of contrasting phrases")
 
-    args = global_parser.parse_args()
+    commands.add_parser("view", help="View all current agents")
 
-    if args.func == add_new_ember:
-        error = args.func(
-            name=args.name,
-            pos=args.target,
-            neg=args.contrast
-        )
-        if error is not None:
-            raise SystemExit(error)
-    elif args.func == Ember.load:
-        pipe = args.func(
-            name=args.name,
-        )
-        if args.action == 'predict':
-            print(pipe.predict(args.inputs))
+    load = commands.add_parser("load", help="Load an agent and run it on a message")
+    load.add_argument("--name", default="StopButton", help="Name of the agent")
+    load.add_argument("--action", choices=["predict", "predict_proba"], default="predict")
+    load.add_argument("--inputs", required=True, help="Message to check")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "add":
+            add_new_ember(args.name, args.target, args.contrast)
+        elif args.command == "view":
+            for idx, name in enumerate(list_embers(), start=1):
+                print(f"{idx}. {name}")
         else:
-            print(pipe.predict_proba(args.inputs))
-    else:
-        args.func()
+            print(getattr(Ember.load(args.name), args.action)(args.inputs))
+    except (FileExistsError, FileNotFoundError, ValueError) as error:
+        raise SystemExit(f"promptless: {error}")

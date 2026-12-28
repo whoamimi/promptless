@@ -21,7 +21,6 @@ Real logs would make this much more useful, so replace or extend the file as you
 ### Running it
 ```shell
 pip install -e ".[eval]"
-bash setup.sh                  # creates StopButton if it does not exist yet
 python eval/run_eval.py
 python eval/test_smoke.py      # about 20 seconds, needs no saved embers
 ```
@@ -47,7 +46,7 @@ The llama3.1 prompt chain is not included. It is not part of this repo and its S
 - Half the rows are `stop`, so a random ranking has average precision 0.5, and calling everything `stop` gives F1 0.667 at recall 1.0. A best F1 of 0.667 at recall 1.0 means the scorer found no threshold better than that.
 - Best F1 and its threshold are chosen on the same rows they are reported on, so treat them as an upper bound. The "F1 at default threshold" column uses 0.5, where `predict()` switches, with no tuning.
 - `logistic_head_cv` is trained on rows from the same synthetic set it is tested on. It can learn how this set was written rather than what an ending is, so expect it to do worse on real logs.
-- The cosine threshold of -0.0513 at `k = 3` is not a typo. `predict_proba` divides by the sum of the two mean similarities, and for inputs that are unlike both corpora that sum can be close to zero or negative.
+- `Ember` scores are above 0.5 only when the input is closer to the target than to the contrast and its mean similarity to the target is at least 0.2. Earlier results divided by the sum of the two similarities, which made inputs unlike both corpora look confident.
 - Latency is measured on one machine, one call at a time, and moves by about a millisecond between runs.
 
 ### Using LogisticHead from the CLI

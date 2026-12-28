@@ -23,7 +23,7 @@ Score = Callable[[str], float]
 
 
 def cosine(agent: Ember) -> Score:
-    """Ember's own score: predict_proba()[0], the target share of the mean cosine similarities."""
+    """Ember's own score: predict_proba()[0], from the mean cosine similarities to each corpus."""
     return lambda text: float(agent.predict_proba(text)[0])
 
 
@@ -32,7 +32,7 @@ def dot(agent: Ember) -> Score:
     def score(text: str) -> float:
         x = agent.model.encode([text])
         pos, neg = (x @ agent.pos.x.T).mean(), (x @ agent.neg.x.T).mean()
-        return float(pos / (pos + neg))
+        return agent.score(float(pos), float(neg))
     return score
 
 
@@ -97,7 +97,8 @@ TRAINED_SCORERS: dict[str, Callable[[list[str], list[str]], Score]] = {
 }
 
 # Scores at or above these count as "stop" in the same way Ember.predict() does:
-# 0.5 means the input is at least as close to the target as to the contrast.
+# for cosine, 0.5 also needs the minimum similarity to the target that Ember asks for;
+# for the others it means the input is at least as close to the target as to the contrast.
 # PCA reconstruction error has no natural cut-off, so it has none.
 DEFAULT_THRESHOLDS: dict[str, float] = {
     "cosine": 0.5,
