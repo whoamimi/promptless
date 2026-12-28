@@ -61,7 +61,7 @@ A message is flagged when both of these are true:
 
 ## Limits
 
-StopButton recognises the wording of a farewell, not whether a conversation is over. It is wrong on many hard cases, such as a goodbye followed by another question, and it can still flag friendly messages such as "Hello again, what shall we do?". On a stress test of 200 written conversation endings, it ranks endings somewhat better than chance (average precision 0.659, where chance is 0.5), but its yes-or-no answers score lower than always answering "yes" (F1 0.503 against 0.667). Give it only the latest reply; it does worse on several turns at once. See [the evaluation](eval/README.md) and [its results](eval/results/results.md), and the [original post](https://whoamimis.blog/2025/02/23/stop-button/) for the background.
+StopButton recognises the wording of a farewell, not whether a conversation is over. It is wrong on many hard cases, such as a goodbye followed by another question, and it can still flag friendly messages such as "Hello again, what shall we do?". On a stress test of 200 written conversation endings, it ranks endings somewhat better than chance (average precision 0.659, where chance is 0.5), but its yes-or-no answers score lower than always answering "yes" (F1 0.503 against 0.667). Give it only the latest reply; it does worse on several turns at once. See [the evaluation](https://github.com/whoamimi/promptless/blob/main/eval/README.md) and [its results](https://github.com/whoamimi/promptless/blob/main/eval/results/results.md), and the [original post](https://whoamimis.blog/2025/02/23/stop-button/) for the background.
 
 ## Development
 
@@ -71,6 +71,12 @@ pytest                      # unit tests, no model download
 python eval/test_smoke.py   # quick check of the evaluation with the real model
 ```
 
+### Releasing
+
+1. Change `version` in `pyproject.toml` and merge it.
+2. Run the Publish workflow by hand to upload to TestPyPI, and check the page.
+3. Publish a GitHub release tagged `v` plus the version, such as `v0.1.0`. This uploads to PyPI.
+
 ### To do
 
 - [ ] Queue several flaggers in the command-line tool
@@ -79,4 +85,4 @@ python eval/test_smoke.py   # quick check of the evaluation with the real model
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](https://github.com/whoamimi/promptless/blob/main/LICENSE)
