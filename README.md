@@ -1,93 +1,82 @@
 # Promptless
-Python CLI plugin/app designed to replace streaming prompt chains that assist conversational agents in real time. It sets up queues of boolean indicators and flaggers relying on contextual information within the encoded texts’ vector embeddings.
 
-### Installation
+Python package and command that replaces streaming prompt chains with small boolean flaggers. A flagger answers one yes-or-no question about a message, such as "is this a farewell?", by comparing its sentence embedding with example phrases. It does not call a language model.
+
+## Installation
+
 Requires Python 3.10 or later. From a copy of this repository:
+
 ```shell
-    pip install .
-```
-The first flagger you create downloads the `all-MiniLM-L6-v2` sentence model from Hugging Face.
-
-Flaggers are saved in your user data folder, for example `~/.local/share/promptless` on Linux or `~/Library/Application Support/promptless` on macOS. They are joblib files, which can run code when opened, so load only files you trust. Files saved in the old `output/` folder do not load in the package; create those flaggers again.
-
-### Alternative Approach
-- Build around huggingface `transformers` chatting pipeline but I am tired of reading docs.
-
-### Extension or TODO
-- [ ] Add queue to CLI
-- [x] Add Observations obj - Certainity metrics to enable self-adjustment to unseen data. Although, for the case of assisting conversational agents, this task seems fairly straightforward. For more complainings, refer to my post [here](https://mimiphanblog.wordpress.com/2025/02/23/stop-button/). Thank chu.
-
-### Demo usage
-- To set up StopButton Agent
-```shell
-    bash ./setup.sh
+pip install .
 ```
 
-- Loading Pipeline Example: StopButton
+The first prediction downloads the [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) sentence model, about 90 MB. On Linux, pip installs PyTorch with GPU support, which takes several gigabytes. If you do not need a GPU, install the smaller build first:
+
+```shell
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+## Usage
+
+StopButton, a flagger for farewells, is included:
+
 ```python
 from promptless import Ember
-pipe = Ember.load("StopButton")
+
+stop = Ember.load("StopButton")
+stop.predict("Goodbye, see you tomorrow!")        # True
+stop.predict("How do I sort a list in Python?")   # False
+stop.predict_proba("Goodbye, see you tomorrow!")  # array([0.746, 0.254])
 ```
-or with CLI
+
+Make your own with phrases to look for and phrases to ignore:
+
+```python
+thanks = Ember("Thanks", pos=["thank you", "thanks a lot"], neg=["hello", "what is next?"])
+thanks.save()
+```
+
+The same from the command line:
+
 ```shell
-    promptless load --name StopButton --action predict --inputs "hello hru"
-```
-**Viewing target corpus stored as `pos` attribute**
-
-Example on StopButton's target corpus.
-
-```python
-# Viewing the stored target embeddings
-pipe.pos
+promptless add --name Thanks --target "thank you" "thanks a lot" --contrast "hello" "what is next?"
+promptless view
+promptless load --name StopButton --inputs "Goodbye, see you tomorrow!"
 ```
 
+`LogisticHead` works like `Ember`, but fits a logistic regression on the phrases. It is the better choice when you have labelled examples.
 
+### Saved flaggers
 
+Flaggers are saved in your user data folder, for example `~/.local/share/promptless` on Linux or `~/Library/Application Support/promptless` on macOS. The files hold only text and numbers, so loading one cannot run code. Files in the old `.joblib` format cannot be loaded; create those flaggers again from their phrases.
 
-    State(text=['Goodbye! Take care!', 'Farewell, my friend.', 'See you soon!', 'Until we meet again!', 'Wishing you all the best!', 'Stay safe and take care!', 'It was great knowing you!', 'Good luck on your journey!', 'Parting is such sweet sorrow.', 'Catch you later!', 'Bye for now!', 'May our paths cross again!', 'Take care and keep in touch!', 'So long, and thanks for everything!', 'Adieu, until next time!', 'Keep shining! Farewell!', "I'll miss you! Stay well.", 'Time to say goodbye. Be happy!', 'See you in another life, maybe!', 'The end of one journey is the start of another!', '[BYE]'], x=array([[ 0.03076916,  0.0126105 ,  0.05677234, ..., -0.05001175,
-            -0.02077309,  0.01577766],
-           [ 0.0134427 ,  0.11560822,  0.04732521, ...,  0.05116416,
-            -0.03377761,  0.03247534],
-           [-0.0577333 , -0.0587927 ,  0.02223006, ...,  0.03580647,
-            -0.02317192,  0.00483897],
-           ...,
-           [-0.0690318 , -0.11017422,  0.04574804, ..., -0.09984987,
-            -0.0621111 , -0.00965871],
-           [ 0.00451478, -0.05803003,  0.02980193, ..., -0.03991203,
-            -0.00696008, -0.021196  ],
-           [ 0.03393115,  0.05990824,  0.02432098, ...,  0.04659498,
-             0.10383081, -0.00313707]], shape=(21, 384), dtype=float32))
+## How it decides
 
+A message is flagged when both of these are true:
 
-**Example use case during streaming**
+- its average similarity to the target phrases is higher than to the contrast phrases;
+- its average similarity to the target phrases is at least 0.2, so that unrelated text is not flagged. Change this with `Ember(..., min_similarity=0.3)`.
 
-For boolean outputs:
+`predict_proba` returns scores that add up to 1. They are not calibrated probabilities.
 
-```python
-# Testing Prediction func (returns boolean True = Target, False = otherwise)
+## Limits
 
-test_example = "BYE"
-pipe.predict(test_example).item()  # raw return: np.True_ ...
+StopButton recognises the wording of a farewell, not whether a conversation is over. It is wrong on many hard cases, such as a goodbye followed by another question, and it can still flag friendly messages such as "Hello again, what shall we do?". On a stress test of 200 written conversation endings, it ranks endings somewhat better than chance (average precision 0.659, where chance is 0.5), but its yes-or-no answers score lower than always answering "yes" (F1 0.503 against 0.667). Give it only the latest reply; it does worse on several turns at once. See [the evaluation](eval/README.md) and [its results](eval/results/results.md), and the [original post](https://whoamimis.blog/2025/02/23/stop-button/) for the background.
+
+## Development
+
+```shell
+pip install -e ".[test,eval]"
+pytest                      # unit tests, no model download
+python eval/test_smoke.py   # quick check of the evaluation with the real model
 ```
 
+### To do
 
+- [ ] Queue several flaggers in the command-line tool
+- [ ] Use the recorded observations to adjust a flagger's predictions
+- [ ] Test on real conversations
 
+## Licence
 
-    True
-
-
-
-For Probability scores:
-
-```python
-# Testing proba scores
-pipe.predict_proba(test_example)
-```
-
-
-
-
-    array([0.58961064, 0.4103894 ], dtype=float32)
-
-### Licence
 [MIT](LICENSE)

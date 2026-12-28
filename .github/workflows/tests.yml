@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # The CPU build of PyTorch is much smaller than the default one
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      # Test the built package, not the source folder
+      - run: pip install build && python -m build && pip install "$(ls dist/*.whl)[test]"
+      - run: pytest
+      - run: promptless view
+
+  real-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install ".[eval]"
+      - run: promptless load --inputs "Goodbye, see you tomorrow!" | grep True
+      - run: promptless load --inputs "How do I sort a list in Python?" | grep False
+      - run: python eval/test_smoke.py
